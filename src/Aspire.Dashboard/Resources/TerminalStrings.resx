@@ -302,6 +302,10 @@
   <data name="TerminalDockTabs" xml:space="preserve">
     <value>Terminals</value>
   </data>
+  <data name="TerminalDockResourcePreview" xml:space="preserve">
+    <value>Preview</value>
+    <comment>Badge beside the resource shell name in the terminal dock, indicating that resource shells are a preview feature.</comment>
+  </data>
   <data name="TerminalDockPanelHeading" xml:space="preserve">
     <value>No docked terminals</value>
   </data>

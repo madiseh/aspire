@@ -24,6 +24,34 @@ namespace Aspire.Dashboard.Components.Tests.Layout;
 public partial class TerminalDockTests : DashboardTestContext
 {
     [Fact]
+    public async Task ResourceShell_ShowsPreviewLabelOnlyOnResourceTab()
+    {
+        var updates = Channel.CreateUnbounded<WatchTerminalsUpdate>();
+        var client = new TestDashboardClient(isEnabled: true,
+            initialResources: [TerminalSetupHelpers.CreateTerminalResource("shell")],
+            resourceChannelProvider: Channel.CreateUnbounded<IReadOnlyList<ResourceViewModelChange>>,
+            terminalChannelProvider: () => updates);
+        TerminalSetupHelpers.SetupTerminalComponents(this, client);
+        var cut = Render<TerminalDock>();
+        await cut.InvokeAsync(cut.Instance.ToggleAsync);
+
+        cut.WaitForAssertion(() =>
+        {
+            var tab = cut.Find("[role=tab][aria-selected=true]");
+            Assert.Equal("shell", tab.QuerySelector(".terminal-dock-tab-title")?.TextContent.Trim());
+            Assert.Equal("Preview", tab.QuerySelector(".terminal-dock-resource-preview")?.TextContent.Trim());
+        });
+
+        await updates.Writer.WriteAsync(TerminalSetupHelpers.Change(TerminalChangeType.Activated, "apphost"));
+        cut.WaitForAssertion(() =>
+        {
+            var tab = cut.Find("[role=tab][aria-selected=true]");
+            Assert.Equal("apphost", tab.TextContent.Trim());
+            Assert.Empty(cut.FindAll(".terminal-dock-resource-preview"));
+        });
+    }
+
+    [Fact]
     public async Task Reorder_PreservesSelectionViewersAndOrderAcrossSnapshots()
     {
         var updates = Channel.CreateUnbounded<WatchTerminalsUpdate>();
